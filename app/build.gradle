@@ -1,0 +1,43 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "com.samiulla.speakwin"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId "com.samiulla.speakwin"
+        minSdk = 26
+        targetSdk = 36
+        // CI passes SW_VERSION_CODE / SW_VERSION_NAME; local builds default to 1 / 1.0-debug.
+        versionCode = Integer.parseInt(System.getenv("SW_VERSION_CODE") ?: "1")
+        versionName = (System.getenv("SW_VERSION_NAME") ?: "1.0-debug")
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    signingConfigs {
+        // One fixed debug key (committed, standard debug passwords) so every debug build
+        // installs as an update over the previous one. Debug only - not Play-ready.
+        debug {
+            storeFile file("../android/keystore/debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+}

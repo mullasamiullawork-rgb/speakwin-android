@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SpeakWin</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:#F4F2FF;background-color:#0B0B24;min-height:100vh;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.14) 1.1px, transparent 1.2px),
+    radial-gradient(900px 500px at 85% -5%, rgba(255,166,0,.14), transparent 60%),
+    radial-gradient(700px 500px at -10% 25%, rgba(120,110,255,.12), transparent 60%);
+  background-size:26px 26px,100% 100%,100% 100%;
+  padding-bottom:104px;
+}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 20px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 12px}
+.logo-word{font-size:25px;font-weight:900;letter-spacing:.5px;color:#FFA500;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.logo-word span{color:#FFC94D}
+h1,h2,h3{color:#fff;margin:0}
+.sec-title{font-size:19px;font-weight:800;margin:20px 2px 10px;color:#fff}
+.sub{color:#B9B4D8;font-size:13.5px;line-height:1.45}
+.glass{
+  background:linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.055) 55%, rgba(255,255,255,.09));
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);
+  border:1px solid rgba(255,255,255,.20);border-radius:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(255,255,255,.06), 0 12px 30px rgba(0,0,0,.38);
+}
+.card{padding:18px;margin-bottom:6px}
+.btn{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.35);font-size:16px;font-weight:800;padding:13px 16px;
+  transition:transform .16s ease, filter .16s ease;color:#241300;
+  background:linear-gradient(160deg, rgba(255,196,64,.92), rgba(255,153,0,.88));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 6px rgba(180,83,0,.35), 0 8px 20px rgba(255,153,0,.28);
+}
+.btn:active{transform:scale(1.045)}
+.btn:disabled{opacity:.55}
+.btn-ghost{
+  background:linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.045));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:#FFB020;border:1.5px solid rgba(255,176,32,.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30), 0 6px 16px rgba(0,0,0,.30);
+}
+.btn-small{min-height:44px;font-size:14px;border-radius:13px;width:auto;padding:10px 18px}
+.row{display:flex;gap:10px}
+.row .btn{flex:1;width:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:800}
+.chip-dark{background:rgba(8,6,32,.55);color:#EDE9FF;border:1px solid rgba(255,255,255,.14)}
+.chip-done{background:linear-gradient(160deg,#A8D98A,#7FBF5E);color:#17300C}
+.chip-todo{background:rgba(255,255,255,.10);color:#CFC9EC;border:1px solid rgba(255,255,255,.16)}
+.chip-orange{background:linear-gradient(160deg,#FFC040,#FF9900);color:#241300}
+.greet{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.greet-name{font-size:21px;font-weight:900;color:#FFA500}
+.flame{font-size:20px;font-weight:900;color:#fff;white-space:nowrap}
+.flame small{display:block;font-size:10.5px;color:#B9B4D8;font-weight:700;text-align:right}
+.quiz-q{font-size:16.5px;font-weight:700;color:#fff;line-height:1.4;margin-top:10px}
+.quiz-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.answer-link{color:#FFA500;font-weight:900;font-size:16px;white-space:nowrap;padding-top:8px;background:none;border:none}
+.more-link{color:#FFA500;font-weight:800;font-size:14.5px;background:none;border:none;padding:4px 0}
+.dots{display:flex;gap:9px;align-items:center}
+.dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#17300C;background:linear-gradient(160deg,#A8D98A,#7FBF5E);border:2px solid rgba(255,255,255,.35)}
+.dot.empty{background:rgba(255,255,255,.04);border:2px dashed rgba(255,255,255,.35);color:transparent}
+.rec-card{opacity:.95}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{
+  border-radius:20px;padding:16px 14px;min-height:158px;text-align:left;color:#14102E;border:1px solid rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 10px 24px rgba(0,0,0,.35);
+  transition:transform .15s ease;
+}
+.tile:active{transform:scale(1.03)}
+.tile h3{color:#14102E;font-size:17px;line-height:1.25;margin:12px 0 6px}
+.tile p{margin:0;font-size:13px;line-height:1.4;color:rgba(20,16,46,.82)}
+.tile-icon{width:46px;height:46px;border-radius:13px;background:rgba(10,8,40,.55);display:flex;align-items:center;justify-content:center;color:#fff}
+.tile-icon svg{width:24px;height:24px}
+.prompt-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;margin-bottom:10px;color:#fff}
+.prompt-item:active{transform:scale(.985)}
+.bottomnav{
+  position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:536px;margin:0 auto;
+  border-radius:26px;padding:8px;display:flex;position:fixed;
+  background:linear-gradient(160deg, rgba(255,255,255,.15), rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.40), 0 14px 34px rgba(0,0,0,.5);
+}
+.nav-lens{
+  position:absolute;top:8px;bottom:8px;border-radius:18px;z-index:0;
+  background:linear-gradient(160deg, rgba(255,196,64,.96), rgba(255,153,0,.94));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 6px 16px rgba(255,153,0,.35);
+  transition:left .34s cubic-bezier(.34,1.45,.5,1), width .34s cubic-bezier(.34,1.45,.5,1);
+}
+.nav-btn{
+  flex:1;position:relative;z-index:1;background:none;border:none;color:#D8D3F2;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:12px;font-weight:700;border-radius:18px;min-height:52px;justify-content:center;
+}
+.nav-btn svg{width:23px;height:23px}
+.nav-btn.active{color:#241300;font-weight:900}
+.view{display:none}
+.view.on{display:block}
+.field-label{color:#E7E3FF;font-size:14px;font-weight:700;margin:0 0 7px 2px;display:block}
+.glass-input{
+  width:100%;min-height:54px;border-radius:15px;padding:13px 15px;font-size:16px;color:#fff;outline:none;
+  background:linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.05));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 2px 8px rgba(0,0,0,.25);
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.glass-input:focus{border-color:rgba(255,176,32,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 3px rgba(255,153,0,.22)}
+.glass-input::placeholder{color:#9B96C4}
+textarea.glass-input{min-height:110px;line-height:1.5;resize:vertical}
+.search-wrap{position:relative}
+.search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.08));color:#fff;font-size:16px;font-weight:900;display:none}
+.seg{display:flex;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:6px;margin:12px 0}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid transparent;background:transparent;color:#CFC9EC;font-weight:800;font-size:14px}
+.seg button.sel{background:linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.09));color:#fff;border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.big-timer{font-size:52px;font-weight:900;color:#fff;text-align:center;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.rec-btn{
+  width:92px;height:92px;border-radius:50%;margin:14px auto;display:flex;align-items:center;justify-content:center;
+  border:2px solid rgba(255,255,255,.5);color:#fff;font-weight:900;font-size:14px;
+  background:radial-gradient(circle at 35% 30%, rgba(255,120,120,.95), rgba(213,45,45,.95));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5), 0 12px 26px rgba(213,45,45,.4);transition:transform .15s ease;
+}
+.rec-btn.recording{background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), rgba(255,255,255,.12));color:#FFD9D9}
+.rec-btn:active{transform:scale(1.06)}
+.word-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.wchip{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#EDE9FF;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.starter{color:#EDE9FF;font-size:14px;line-height:1.55;margin:5px 0}
+.starter b{color:#FFB020}
+.opt-btn{
+  width:100%;text-align:left;min-height:54px;border-radius:15px;padding:13px 15px;margin-bottom:10px;font-size:15.5px;font-weight:700;color:#fff;
+  background:linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.05));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.30);
+}
+.opt-btn.right{background:linear-gradient(160deg, rgba(140,220,120,.85), rgba(80,170,70,.85));color:#0F2A08;border-color:rgba(255,255,255,.5)}
+.opt-btn.wrong{background:linear-gradient(160deg, rgba(255,110,110,.85), rgba(205,50,50,.85));color:#2A0505;border-color:rgba(255,255,255,.5)}
+.opt-btn:disabled{opacity:.92}
+.bar-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px;color:#D8D3F2}
+.bar-row .lbl{width:104px;font-weight:700}
+.bar-track{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#FFC040,#FF9900)}
+.bar-row .pts{width:52px;text-align:right;font-weight:900;color:#fff}
+.big-score{font-size:64px;font-weight:900;color:#fff;line-height:1;text-align:center}
+mark{background:rgba(255,176,32,.45);color:#FFE3A3;border-radius:4px;padding:0 2px}
+.journey-wrap{position:relative;padding-left:56px;margin-top:6px}
+.journey-line{position:absolute;left:26px;top:14px;bottom:14px;width:3px;border-radius:3px;background:rgba(255,255,255,.14)}
+.j-node{position:absolute;left:-54px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.06));border:1.5px solid rgba(255,255,255,.3);color:#8FE37B;font-size:20px;font-weight:900;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.j-item{position:relative;margin-bottom:16px}
+.toast{position:fixed;left:16px;right:16px;bottom:108px;z-index:80;background:rgba(14,12,40,.92);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:15px;padding:13px 15px;font-size:14px;font-weight:700;display:none;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.hidden{display:none!important}
+.center{text-align:center}
+.mt{margin-top:12px}
+.note{font-size:12.5px;color:#A79FD0;line-height:1.5}
+.welcome-logo{width:96px;height:96px;margin:8vh auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#241300;background:radial-gradient(circle at 35% 30%, #FFD25E, #FF9900 70%);border:4px solid rgba(255,196,64,.9);box-shadow:inset 0 2px 0 rgba(255,255,255,.6), 0 14px 34px rgba(255,153,0,.35)}
+.kicker{color:#B9B4D8;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.stat-num{font-size:30px;font-weight:900;color:#fff}
+.list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.10)}
+.danger-btn{background:none;border:1.5px solid rgba(255,110,110,.7);color:#FF9B9B;border-radius:13px;min-height:44px;padding:10px 16px;font-weight:800;font-size:14px}
+@media (max-width:380px){.tile h3{font-size:15.5px}.big-timer{font-size:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="welcomeView" class="view">
+    <div class="welcome-logo">S</div>
+    <h1 class="center" style="font-size:34px"><span style="color:#FFA500">SPEAK</span><span style="color:#FFC94D">WIN</span></h1>
+    <p class="center sub" style="margin:10px 0 26px">Your speaking practice, right on your phone.<br>No account. No institution. Just you and your voice.</p>
+    <label class="field-label" for="nameInput">Your name (optional, stored only on this phone)</label>
+    <input id="nameInput" class="glass-input" type="text" placeholder="Type your name" autocomplete="off" maxlength="30">
+    <button id="welcomeBtn" class="btn mt" style="margin-top:18px">Continue</button>
+    <p class="note center mt">You can leave it blank and start straight away. Change it later from Learn.</p>
+  </div>
+
+  <div id="appView" class="view">
+    <div class="topbar"><div class="logo-word">SPEAK<span>WIN</span></div><div id="topName" class="chip chip-dark"></div></div>
+
+    <section id="tab-home" class="view">
+      <div class="glass card greet">
+        <div><div id="greetName" class="greet-name">Hello</div><div class="sub" style="margin-top:3px">Time to shine — a little speaking every day.</div></div>
+        <div class="flame">🔥 <span id="flameCount">0</span><small id="flameLabel">day speaking streak</small></div>
+      </div>
+
+      <h2 class="sec-title">Daily Quiz</h2>
+      <div class="glass card">
+        <div class="quiz-row">
+          <div style="flex:1;min-width:0">
+            <span id="quizChip" class="chip chip-dark">—</span> <span id="quizDiff" class="sub">medium</span>
+            <div id="quizPreview" class="quiz-q">Loading today’s quiz…</div>
+            <div id="quizState" class="note mt"></div>
+          </div>
+          <button id="quizAnswerBtn" class="answer-link">Answer ›</button>
+        </div>
+        <p class="note" style="margin:10px 0 0">Offline question bank in this app — not live news. Same 5 questions all day, a new set tomorrow.</p>
+      </div>
+
+      <h2 class="sec-title">This Week’s Challenge</h2>
+      <div class="glass card" id="weekCard"></div>
+
+      <h2 class="sec-title">Recommended for you</h2>
+      <div class="glass card" id="recCard"></div>
+    </section>
+
+    <section id="tab-challenge" class="view">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <h2 style="font-size:20px">Your speaking journey</h2>
+        <span id="journeyStreak" class="chip chip-orange">0-day streak</span>
+      </div>
+      <p class="sub" id="journeySub" style="margin:8px 0 16px"></p>
+      <div class="journey-wrap"><div class="journey-line"></div><div id="journeyList"></div></div>
+    </section>
+
+    <section id="tab-practice" class="view">
+      <div class="glass card rec-card" style="background:linear-gradient(145deg, rgba(247,158,60,.55), rgba(155,92,255,.42));text-align:center">
+        <div id="freeTalkText" style="color:#fff;font-size:16px;line-height:1.5;font-weight:700">Speak freely about anything. No script, no pressure — just your voice.</div>
+        <button id="freeTalkBtn" class="btn" style="width:auto;display:inline-flex;margin-top:14px;padding-left:34px;padding-right:34px">Start free talk</button>
+        <div class="note" style="color:#FFE9C9;margin-top:10px">A solo topic appears and you speak into the timer. No chat, no fake conversation.</div>
+      </div>
+      <h2 class="sec-title">Practice Modes</h2>
+      <div id="modeGrid" class="tiles"></div>
+      <h2 class="sec-title">Today’s speaking prompt</h2>
+      <div id="todayPromptCard"></div>
+      <h2 class="sec-title">More prompts</h2>
+      <div id="modeListWrap"></div>
+    </section>
+
+    <section id="tab-learn" class="view">
+      <h2 style="font-size:20px;margin:4px 0 12px">Learn</h2>
+      <div class="search-wrap">
+        <input id="learnSearch" class="glass-input" type="text" placeholder="Search phrases, guides and revision…" autocomplete="off">
+        <button id="learnClear" class="search-clear" aria-label="Clear search">✕</button>
+      </div>
+      <div id="learnBody"></div>
+    </section>
+
+    <section id="tab-score" class="view">
+      <h2 style="font-size:20px;margin:4px 0 6px">Your progress</h2>
+      <p class="sub" style="margin:0 0 8px">Speaking and quiz progress are shown separately — no blended examiner total.</p>
+      <div id="scoreBody"></div>
+    </section>
+  </div>
+
+  <div id="recorderView" class="view">
+    <button id="recBack" class="more-link">‹ Back</button>
+    <div class="glass card">
+      <div id="recKicker" class="kicker">Practice</div>
+      <h2 id="recTitle" style="font-size:22px;margin:6px 0 8px;line-height:1.3"></h2>
+      <p id="recPrompt" style="color:#EDE9FF;font-size:15.5px;line-height:1.55;margin:0"></p>
+      <div id="recStarters" style="margin-top:12px"></div>
+      <div id="recWords" class="word-chips"></div>
+    </div>
+    <div class="glass card mt">
+      <div class="seg" id="timerSeg">
+        <button data-sec="30">30s</button><button data-sec="60" class="sel">1 min</button><button data-sec="120">2 min</button>
+      </div>
+      <div id="timerText" class="big-timer">1:00</div>
+      <p id="timerHint" class="sub center" style="margin:0">Press record and speak. Your words appear below when the phone can transcribe them.</p>
+      <button id="recordBtn" class="rec-btn">● RECORD</button>
+      <div id="playRow" class="hidden" style="text-align:center;margin-bottom:10px"><button id="playBtn" class="btn btn-ghost btn-small">▶ Play my recording</button></div>
+      <label class="field-label" for="transcriptBox">What you said (auto text appears here — you can type or fix it)</label>
+      <textarea id="transcriptBox" class="glass-input" placeholder="Your words will appear here while you speak. If the phone cannot transcribe, type what you said here after recording."></textarea>
+      <div id="recStatus" class="note mt"></div>
+      <button id="scoreBtn" class="btn mt" disabled>Save attempt and see score</button>
+      <button id="retryBtn" class="btn btn-ghost mt hidden">Try again — same prompt</button>
+    </div>
+    <div id="resultCard" class="hidden"></div>
+  </div>
+
+  <div id="quizView" class="view">
+    <button id="quizBack" class="more-link">‹ Back</button>
+    <div id="quizBody"></div>
+  </div>
+
+  <div id="reportView" class="view">
+    <button id="reportBack" class="more-link">‹ Back</button>
+    <div id="reportBody"></div>
+  </div>
+
+  <div id="modeView" class="view">
+    <button id="modeBack" class="more-link">‹ Back to Practice</button>
+    <div id="modeBody"></div>
+  </div>
+</div>
+
+<nav id="bottomNav" class="bottomnav hidden">
+  <div id="navLens" class="nav-lens"></div>
+  <button class="nav-btn active" data-tab="home"><span data-icon="home"></span>Home</button>
+  <button class="nav-btn" data-tab="challenge"><span data-icon="spark"></span>Challenge</button>
+  <button class="nav-btn" data-tab="practice"><span data-icon="mic"></span>Practice</button>
+  <button class="nav-btn" data-tab="learn"><span data-icon="book"></span>Learn</button>
+  <button class="nav-btn" data-tab="score"><span data-icon="chart"></span>Score</button>
+</nav>
+<div id="toast" class="toast"></div>
+
+<script src="prompts.js"></script>
+<script src="scoring.js"></script>
+<script src="quiz.js"></script>
+<script src="modes.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var ICONS={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>',
+ spark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7z"></path><circle cx="19" cy="4.5" r="1.6"></circle><circle cx="5" cy="18.5" r="1.4"></circle></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3.5"></path></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.5-1.6-4-2.4-8-2.4v15c4 0 6.5.8 8 2.4 1.5-1.6 4-2.4 8-2.4v-15c-4 0-6.5.8-8 2.4z"></path><path d="M12 6v15"></path></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"></path><path d="M4 20h16"></path><path d="M7 15l4-5 3.5 3L19 7"></path></svg>',
+ board:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M12 16v3M8.5 21l3.5-2 3.5 2"></path></svg>',
+ debate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M4 12h13M4 19h7"></path><path d="M17 8l3 3-3 3"></path></svg>',
+ bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 1 3.5 10.9c-.6.4-1 1-1 1.6h-5c0-.6-.4-1.2-1-1.6A6 6 0 0 1 12 3z"></path></svg>',
+ code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13.5 4l-3 16"></path></svg>',
+ people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 20c.7-3.2 2.8-5 5.5-5s4.8 1.8 5.5 5"></path><circle cx="17.5" cy="9" r="2.6"></circle><path d="M16 15.2c2.3.3 3.9 2 4.5 4.8"></path></svg>'
+};
+function setIcons(scope){
+ var els=(scope||document).querySelectorAll("[data-icon]");
+ for(var i=0;i<els.length;i++){var n=els[i].getAttribute("data-icon"); if(ICONS[n]) els[i].innerHTML=ICONS[n];}
+}
+function esc(s){var x=String(s==null?"":s); x=x.split("&").join("&amp;"); x=x.split("<").join("&lt;"); x=x.split(">").join("&gt;"); x=x.split(String.fromCharCode(34)).join("&quot;"); return x;}
+function storeGet(k,d){try{var v=localStorage.getItem(k); return v?JSON.parse(v):d;}catch(e){return d;}}
+function storeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var toastTimer=null;
+function toast(msg){var t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.style.display="none";},3200);}
+function pad(n){return (n<10?"0":"")+n;}
+function dkey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function today(){return new Date();}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); var day=(x.getDay()+6)%7; x.setDate(x.getDate()-day); return x;}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x;}
+var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtRange(mon){var sun=addDays(mon,6); return mon.getDate()+" "+MONTHS[mon.getMonth()]+" – "+sun.getDate()+" "+MONTHS[sun.getMonth()];}
+function fmtDay(key){var p=key.split("-"); var d=new Date(+p[0],(+p[1])-1,+p[2]); return d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear();}
+
+/* ---------- storage ---------- */
+var attempts=storeGet("sw_attempts",[]);
+var quizHist=storeGet("sw_quiz_history",[]);
+var challengeScores=storeGet("sw_challenge_scores",{});
+var profile=storeGet("sw_profile",{name:""});
+function saveAttempts(){storeSet("sw_attempts",attempts);}
+function saveQuiz(){storeSet("sw_quiz_history",quizHist);}
+function speakingStreak(){return window.SpeakScoring?SpeakScoring.computeStreak(attempts,today()):0;}
+function quizStreak(){return window.SpeakQuiz?SpeakQuiz.computeQuizStreak(quizHist,today()):0;}
+function weekSpeakingDays(mon){var s={}; attempts.forEach(function(a){if(a&&a.date)s[a.date]=1;}); var n=0; for(var i=0;i<7;i++){if(s[dkey(addDays(mon,i))])n++;} return n;}
+
+var CH_TITLES=["Find Your Voice","My Story in One Minute","A Problem I Solved","What I Want to Become","Explain It Simply","My Opinion, With Reasons","One Day I Will Never Forget","Teach Me Something"];
+function weekIndex(mon){return Math.floor(Date.UTC(mon.getFullYear(),mon.getMonth(),mon.getDate())/(7*86400000));}
+function challengeForWeek(mon){
+ var idx=weekIndex(mon); var pool=window.SpeakPrompts?SpeakPrompts.PROMPTS:[];
+ var prompt=pool.length?pool[((idx%pool.length)+pool.length)%pool.length]:{id:"w0",title:"Your week",prompt:"Speak for one minute about your week.",starters:[],words:[],sec:60,cat:"daily"};
+ return {weekKey:dkey(mon),monday:mon,title:CH_TITLES[((idx%CH_TITLES.length)+CH_TITLES.length)%CH_TITLES.length],promptObj:prompt};
+}
+function currentWeek(){return mondayOf(today());}
+function challengeState(mon){
+ var ch=challengeForWeek(mon); var kept=challengeScores[ch.weekKey]||null;
+ return {ch:ch,kept:kept,done:!!kept};
+}
+function completedWeeksCount(){return Object.keys(challengeScores).length;}
+function triedCats(){var s={}; attempts.forEach(function(a){if(a&&a.cat)s[a.cat]=1;}); return s;}
+
+/* ---------- navigation ---------- */
+var currentTab="home"; var subView=null; var lastTab="home";
+function showMain(tab){
+ subView=null;
+ ["home","challenge","practice","learn","score"].forEach(function(t){
+   $("tab-"+t).classList.toggle("on", t===tab);
+ });
+ ["welcomeView","recorderView","quizView","reportView","modeView"].forEach(function(id){$(id).classList.remove("on");});
+ $("appView").classList.add("on");
+ $("bottomNav").classList.remove("hidden");
+ var btns=document.querySelectorAll(".nav-btn");
+ for(var i=0;i<btns.length;i++){btns[i].classList.toggle("active", btns[i].getAttribute("data-tab")===tab);}
+ currentTab=tab; lastTab=tab;
+ requestAnimationFrame(function(){moveLens();});
+ window.scrollTo(0,0);
+}
+function moveLens(){
+ var active=document.querySelector('.nav-btn.active'); var lens=$("navLens"); if(!active||!lens) return;
+ lens.style.left=active.offsetLeft+"px"; lens.style.width=active.offsetWidth+"px";
+}
+function showSub(id){
+ subView=id;
+ ["home","challenge","practice","learn","score"].forEach(function(t){$("tab-"+t).classList.remove("on");});
+ ["welcomeView","recorderView","quizView","reportView","modeView"].forEach(function(x){$(x).classList.toggle("on", x===id);});
+ $("bottomNav").classList.remove("hidden");
+ requestAnimationFrame(function(){moveLens();});
+ window.scrollTo(0,0);
+}
+window.addEventListener("resize",function(){moveLens();});
+
+/* ---------- Home ---------- */
+function greetingWord(){var h=today().getHours(); if(h<12)return "Good morning"; if(h<17)return "Good afternoon"; return "Good evening";}
+function renderHome(){
+ var name=(profile.name||"").trim();
+ $("greetName").textContent=greetingWord()+", "+(name||"there")+" 👋";
+ var st=speakingStreak();
+ $("flameCount").textContent=st;
+ $("flameLabel").textContent=st===1?"day speaking streak":"day speaking streak";
+ $("topName").textContent=name||"Guest";
+ /* daily quiz card */
+ var set=window.SpeakQuiz?SpeakQuiz.dailySet(today()):[];
+ var q0=set[0];
+ if(q0){
+   var catLabel=(SpeakQuiz.CATEGORIES[q0.cat]||q0.cat);
+   $("quizChip").textContent=catLabel;
+   $("quizDiff").textContent=(q0.cat==="reasoning"||q0.cat==="science")?"medium":"easy";
+   $("quizPreview").textContent=q0.q.length>58?q0.q.slice(0,58)+"…":q0.q;
+   var doneEntry=null;
+   (SpeakQuiz.normalizeHistory(quizHist)).forEach(function(e){if(e.date===dkey(today()))doneEntry=e;});
+   $("quizState").innerHTML=doneEntry?("Done today: <b>"+doneEntry.score+"/"+doneEntry.total+" correct</b> · Quiz streak "+quizStreak()+" day(s). Replay anytime — it will not change today’s recorded score."):"5 questions · about 2 minutes · once a day counts for your streak.";
+ }
+ /* weekly challenge card */
+ var stt=challengeState(currentWeek()); var ch=stt.ch; var p=ch.promptObj;
+ var html="";
+ html+="<h3 style=\"font-size:20px;line-height:1.3\">"+esc(ch.title)+"</h3>";
+ html+="<p class=\"sub\" style=\"font-size:15px;margin:10px 0 4px\" id=\"weekPreview\">"+esc(p.prompt.length>92?p.prompt.slice(0,92)+"…":p.prompt)+"</p>";
+ html+="<p class=\"sub hidden\" id=\"weekMore\" style=\"font-size:15px;margin:0 0 4px\">"+esc(p.prompt)+"</p>";
+ html+="<button class=\"more-link\" id=\"weekMoreBtn\">More</button>";
+ html+="<div style=\"margin:10px 0 14px;display:flex;gap:8px;flex-wrap:wrap\">";
+ if(stt.done){ html+="<span class=\"chip chip-done\">✓ Completed</span><span class=\"chip chip-orange\">Week score kept: "+stt.kept.score+"</span>"; }
+ else { html+="<span class=\"chip chip-todo\">Not attempted</span>"; }
+ html+="</div>";
+ if(stt.done){ html+="<button class=\"btn\" id=\"weekReportBtn\">View report</button><button class=\"btn btn-ghost mt\" id=\"weekPracticeBtn\">Practice</button>"; }
+ else { html+="<button class=\"btn\" id=\"weekPracticeBtn\">Practice this week’s challenge</button>"; }
+ html+="<p class=\"note mt\">Practising logs a new attempt. Your weekly challenge score stays as your first completed attempt — no rank, just your own progress.</p>";
+ $("weekCard").innerHTML=html;
+ var mb=$("weekMoreBtn"); if(mb)mb.addEventListener("click",function(){var m=$("weekMore"); var open=!m.classList.contains("hidden"); m.classList.toggle("hidden",open); mb.textContent=open?"More":"Less";});
+ var pb=$("weekPracticeBtn"); if(pb)pb.addEventListener("click",function(){openRecorder(weeklyPromptAsRecorder(ch));});
+ var rb=$("weekReportBtn"); if(rb)rb.addEventListener("click",function(){var a=findAttempt(stt.kept.attemptId); if(a)openReport(a); else toast("That attempt is no longer saved.");});
+ /* recommended */
+ renderRecommended();
+}
+function weeklyPromptAsRecorder(ch){
+ var p=ch.promptObj;
+ return {id:p.id,title:ch.title,prompt:p.prompt,sec:p.sec||60,starters:p.starters||[],words:p.words||[],cat:p.cat||"daily",kicker:"This week’s challenge · "+fmtRange(ch.monday),weekKey:ch.weekKey,isWeekly:true};
+}
+function renderRecommended(){
+ var done=completedWeeksCount(); var need=Math.max(0,3-done);
+ var dots=""; for(var i=0;i<3;i++){dots+="<span class=\"dot"+(i<done?"":" empty")+"\">"+(i<done?"✓":"·")+"</span>";}
+ var html="";
+ if(need>0){
+   html+="<div class=\"row\" style=\"align-items:center\"><div class=\"dots\" style=\"flex:1\">"+dots+"</div><div style=\"flex:1.2;color:#fff;font-weight:800;font-size:16px;line-height:1.4\">Complete "+need+" more challenge"+(need===1?"":"s")+" to unlock recommendations</div></div>";
+   html+="<p class=\"note mt\">Finish this week’s challenge once to fill a dot. After 3 challenges, SpeakWin suggests prompts from categories you have not tried yet.</p>";
+ } else {
+   var tried=triedCats(); var pool=(window.SpeakPrompts?SpeakPrompts.PROMPTS:[]).filter(function(x){return !tried[x.cat];});
+   if(!pool.length)pool=(window.SpeakPrompts?SpeakPrompts.PROMPTS:[]).slice(0,3);
+   html+="<div class=\"dots\">"+dots+"</div><p class=\"sub mt\">Unlocked — based on the categories you have completed so far. These are categories you have not tried yet, so they stretch you a little.</p>";
+   pool.slice(0,3).forEach(function(pr,ix){
+     html+="<button class=\"prompt-item\" data-rec-idx=\""+ix+"\" style=\"margin-top:"+(ix===0?"12":"0")+"px\"><span><b>"+esc(pr.title)+"</b><br><small style=\"color:#B9B4D8\">"+esc((SpeakPrompts.CATEGORIES[pr.cat]||pr.cat))+" · "+pr.sec+"s</small></span><span style=\"color:#FFA500;font-weight:900\">Speak ›</span></button>";
+   });
+   $("recCard").innerHTML=html;
+   var btns=$("recCard").querySelectorAll("[data-rec-idx]");
+   for(var j=0;j<btns.length;j++){(function(b){b.addEventListener("click",function(){openRecorder(pool[+b.getAttribute("data-rec-idx")]);});})(btns[j]);}
+   return;
+ }
+ $("recCard").innerHTML=html;
+}
+
+/* ---------- Challenge journey ---------- */
+function renderChallenge(){
+ var mon0=currentWeek(); var streak=speakingStreak(); var daysThisWeek=weekSpeakingDays(mon0);
+ $("journeyStreak").textContent=streak+"-day speaking streak";
+ $("journeySub").textContent="Speaking on "+daysThisWeek+" of 7 days this week. The score on each week is your first completed attempt that week — practising again adds attempts to History but never overwrites it.";
+ var html="";
+ for(var w=0;w<8;w++){
+   var mon=addDays(mon0,-7*w); var stt=challengeState(mon); var ch=stt.ch;
+   html+="<div class=\"j-item\"><div class=\"j-node\">"+(stt.done?"✓":"🎤")+"</div><div class=\"glass card\" style=\"padding:16px\">";
+   html+="<div style=\"display:flex;justify-content:space-between;gap:10px;align-items:flex-start\"><div style=\"min-width:0\"><h3 style=\"font-size:17px;line-height:1.3\">"+esc(ch.title)+"</h3></div><div style=\"font-size:30px;font-weight:900;color:#fff;line-height:1\">"+(stt.done?stt.kept.score:"–")+"</div></div>";
+   html+="<div style=\"margin:9px 0;display:flex;gap:8px;flex-wrap:wrap\"><span class=\"chip chip-dark\">"+fmtRange(mon)+"</span>";
+   html+=stt.done?"<span class=\"chip chip-done\">✓ Completed</span>":"<span class=\"chip chip-todo\">Not attempted</span>";
+   html+="</div>";
+   html+="<p class=\"note\" style=\"margin:0 0 12px\">"+esc(ch.promptObj.prompt)+"</p>";
+   html+="<p class=\"note\" style=\"margin:0 0 12px\">Practising logs a new attempt — your first completed score stays as this week’s challenge score.</p>";
+   html+="<div class=\"row\">";
+   if(stt.done)html+="<button class=\"btn btn-small\" data-jweek=\""+w+"\" data-act=\"report\" style=\"flex:1\">Report</button>";
+   html+="<button class=\"btn btn-ghost btn-small\" data-jweek=\""+w+"\" data-act=\"practice\" style=\"flex:1\">Practice</button></div>";
+   html+="</div></div>";
+ }
+ $("journeyList").innerHTML=html;
+ var btns=$("journeyList").querySelectorAll("[data-jweek]");
+ for(var i=0;i<btns.length;i++){(function(b){b.addEventListener("click",function(){
+   var w=+b.getAttribute("data-jweek"); var mon=addDays(currentWeek(),-7*w); var stt=challengeState(mon);
+   if(b.getAttribute("data-act")==="report"){var a=findAttempt(stt.kept?stt.kept.attemptId:null); if(a)openReport(a); else toast("That attempt is no longer saved.");}
+   else openRecorder(weeklyPromptAsRecorder(stt.ch));
+ });})(btns[i]);}
+}
+function findAttempt(id){ if(!id)return null; for(var i=0;i<attempts.length;i++){if(attempts[i].id===id)return attempts[i];} return null; }
+
+/* ---------- Practice ---------- */
+function renderPractice(){
+ var modes=window.SpeakModes?SpeakModes.MODES:[];
+ var html="";
+ modes.forEach(function(m){
+   html+="<button class=\"tile\" data-mode=\""+m.id+"\" style=\"background:linear-gradient(150deg, "+m.color+"E8, "+m.color+"B8)\"><span class=\"tile-icon\" data-icon=\""+m.icon+"\"></span><h3>"+esc(m.title)+"</h3><p>"+esc(m.desc)+"</p></button>";
+ });
+ $("modeGrid").innerHTML=html; setIcons($("modeGrid"));
+ var btns=$("modeGrid").querySelectorAll("[data-mode]");
+ for(var i=0;i<btns.length;i++){(function(b){b.addEventListener("click",function(){openMode(b.getAttribute("data-mode"));});})(btns[i]);}
+ /* today prompt */
+ var tp=window.SpeakPrompts?SpeakPrompts.promptForDate(today()):null;
+ if(tp){
+   $("todayPromptCard").innerHTML="<div class=\"glass card\" style=\"padding:16px\"><div class=\"kicker\">Today · "+esc(SpeakPrompts.CATEGORIES[tp.cat]||"")+"</div><h3 style=\"font-size:18px;margin:6px 0\">"+esc(tp.title)+"</h3><p class=\"sub\">"+esc(tp.prompt)+"</p><button class=\"btn mt\" id=\"todaySpeakBtn\">Speak now</button></div>";
+   $("todaySpeakBtn").addEventListener("click",function(){openRecorder({id:tp.id,title:tp.title,prompt:tp.prompt,sec:tp.sec,starters:tp.starters,words:tp.words,cat:tp.cat,kicker:"Today’s prompt"});});
+ }
+ /* more prompts by category */
+ var wrap=$("modeListWrap"); var mh="";
+ if(window.SpeakPrompts){
+   ["intro","viva","interview","presentation","debate","daily"].forEach(function(cat){
+     var list=SpeakPrompts.PROMPTS.filter(function(x){return x.cat===cat;});
+     if(!list.length)return;
+     mh+="<h3 style=\"font-size:15px;color:#FFB020;margin:16px 0 8px\">"+esc(SpeakPrompts.CATEGORIES[cat]||cat)+"</h3>";
+     list.slice(0,4).forEach(function(pr){
+       mh+="<button class=\"prompt-item\" data-prompt=\""+pr.id+"\"><span><b>"+esc(pr.title)+"</b><br><small style=\"color:#B9B4D8\">"+pr.sec+"s · tap to speak</small></span><span style=\"color:#FFA500;font-weight:900\">›</span></button>";
+     });
+   });
+ }
+ wrap.innerHTML=mh;
+ var pbtns=wrap.querySelectorAll("[data-prompt]");
+ for(var j=0;j<pbtns.length;j++){(function(b){b.addEventListener("click",function(){var pr=SpeakPrompts.byId(b.getAttribute("data-prompt")); if(pr)openRecorder({id:pr.id,title:pr.title,prompt:pr.prompt,sec:pr.sec,starters:pr.starters,words:pr.words,cat:pr.cat,kicker:SpeakPrompts.CATEGORIES[pr.cat]||"Practice"});});})(pbtns[j]);}
+}
+function openMode(modeId){
+ var m=window.SpeakModes?SpeakModes.modeById(modeId):null; if(!m)return;
+ var html="<h2 style=\"font-size:22px;margin:4px 0 6px\">"+esc(m.title)+"</h2><p class=\"sub\" style=\"margin-bottom:14px\">"+esc(m.desc)+" Choose one and speak into the timer.</p>";
+ m.prompts.forEach(function(pr,ix){
+   html+="<button class=\"prompt-item\" data-mp=\""+ix+"\" style=\"border-left:6px solid "+m.color+"\"><span><b>"+esc(pr.title)+"</b><br><small style=\"color:#B9B4D8\">"+esc(pr.prompt.slice(0,66))+(pr.prompt.length>66?"…":"")+"</small></span><span style=\"color:#FFA500;font-weight:900\">"+pr.sec+"s ›</span></button>";
+ });
+ $("modeBody").innerHTML=html;
+ var btns=$("modeBody").querySelectorAll("[data-mp]");
+ for(var i=0;i<btns.length;i++){(function(b){b.addEventListener("click",function(){var pr=m.prompts[+b.getAttribute("data-mp")]; openRecorder({id:pr.id,title:pr.title,prompt:pr.prompt,sec:pr.sec,starters:pr.starters,words:pr.words,cat:m.id,kicker:m.title,modeId:m.id});});})(btns[i]);}
+ showSub("modeView");
+}
+
+/* ---------- Learn ---------- */
+function learnItems(){
+ var items=[];
+ if(window.SpeakPrompts){
+   SpeakPrompts.PROMPTS.forEach(function(p){
+     (p.starters||[]).forEach(function(s){items.push({grp:"Phrase bank — "+(SpeakPrompts.CATEGORIES[p.cat]||p.cat),title:p.title,text:s,words:(p.words||[]).join(", ")});});
+   });
+ }
+ items.push({grp:"Guide",title:"STAR structure for interviews",text:"Situation — set the scene in one line. Task — what you had to do. Action — what you personally did. Result — what happened and what you learned. Keep each part short.",words:"situation, task, action, result"});
+ items.push({grp:"Guide",title:"Presentation: hook, body, close",text:"Hook — open with a question or a surprising line. Body — three clear points, each with one example. Close — repeat your main message and end with one action the audience can take.",words:"hook, three points, example, conclude"});
+ items.push({grp:"Guide",title:"Before you speak: 30-second warm-up",text:"Read the prompt once. Say your first sentence out loud to yourself. Look at the starter phrases, pick one, and begin. A silent pause beats a filler word.",words:"pause, breathe, first sentence"});
+ return items;
+}
+function reviseItems(){
+ var out=[]; var seen={};
+ (window.SpeakQuiz?SpeakQuiz.normalizeHistory(quizHist):[]).forEach(function(e){
+   (e.wrong||[]).forEach(function(w){ var k=w.qid+"|"+(w.yours||""); if(!seen[k]){seen[k]=1; out.push(w);} });
+ });
+ return out;
+}
+function renderLearn(filter){
+ filter=(filter||"").toLowerCase();
+ var html="";
+ /* profile name editor */
+ html+="<div class=\"glass card\" style=\"padding:16px;margin-top:14px\"><label class=\"field-label\" for=\"learnName\">Your display name on this phone</label><div class=\"row\"><input id=\"learnName\" class=\"glass-input\" style=\"flex:1\" type=\"text\" maxlength=\"30\" placeholder=\"Your name\" value=\""+esc(profile.name||"")+"\"><button id=\"saveNameBtn\" class=\"btn btn-small\" style=\"flex:0 0 auto\">Save</button></div><p class=\"note mt\">Stored only on this device. There is no account and nothing is sent anywhere.</p></div>";
+ var items=learnItems().filter(function(it){return !filter||(it.title+" "+it.text+" "+it.grp+" "+it.words).toLowerCase().indexOf(filter)>-1;});
+ var groups={}; var order=[];
+ items.forEach(function(it){if(!groups[it.grp]){groups[it.grp]=[];order.push(it.grp);} groups[it.grp].push(it);});
+ order.forEach(function(g){
+   html+="<h3 style=\"font-size:15px;color:#FFB020;margin:18px 0 8px\">"+esc(g)+"</h3>";
+   groups[g].slice(0,filter?30:8).forEach(function(it){
+     html+="<div class=\"glass card\" style=\"padding:14px;margin-bottom:10px\"><b style=\"color:#fff;font-size:14.5px\">"+esc(it.title)+"</b><p class=\"sub\" style=\"margin:6px 0 0\">"+esc(it.text)+"</p>"+(it.words?"<div class=\"word-chips\">"+it.words.split(", ").map(function(w){return "<span class=\"wchip\">"+esc(w)+"</span>";}).join("")+"</div>":"")+"</div>";
+   });
+ });
+ var rev=reviseItems().filter(function(w){return !filter||(w.q+" "+w.correct+" "+w.explain).toLowerCase().indexOf(filter)>-1;});
+ html+="<h3 style=\"font-size:15px;color:#FFB020;margin:18px 0 8px\">Quiz Revise — answers to revisit</h3>";
+ if(!rev.length){html+="<div class=\"glass card\" style=\"padding:16px\"><p class=\"sub\" style=\"margin:0\">Nothing here yet. When you miss a daily-quiz question, it appears here with the correct answer and a one-line explanation so you can revise it.</p></div>";}
+ rev.forEach(function(w,ix){
+   html+="<div class=\"glass card\" style=\"padding:16px;margin-bottom:10px\"><p style=\"color:#fff;font-weight:800;margin:0 0 8px;line-height:1.4\">"+esc(w.q)+"</p><p class=\"sub\" style=\"margin:0\">You chose: <span style=\"color:#FF9B9B\">"+esc(w.yours||"—")+"</span><br>Correct: <span style=\"color:#8FE37B\">"+esc(w.correct)+"</span><br>"+esc(w.explain)+"</p><button class=\"btn btn-ghost btn-small mt\" data-speak-it=\""+ix+"\">🎤 Speak it — explain why</button></div>";
+ });
+ $("learnBody").innerHTML=html;
+ var sn=$("saveNameBtn"); if(sn)sn.addEventListener("click",function(){profile.name=($("learnName").value||"").trim(); storeSet("sw_profile",profile); renderHome(); toast("Name saved on this phone.");});
+ var sbtns=$("learnBody").querySelectorAll("[data-speak-it]");
+ for(var i=0;i<sbtns.length;i++){(function(b){b.addEventListener("click",function(){var w=rev[+b.getAttribute("data-speak-it")]; if(w)openRecorder({id:"revise-"+(w.qid||"x"),title:"Explain why this is correct",prompt:"Explain in your own words why the correct answer is right: "+w.q+" The correct answer is: "+w.correct+".",sec:30,starters:["The correct answer is ... because ...","For example, ...","So the answer is ..."],words:["because","example","therefore"],cat:"revise",kicker:"Quiz Revise"});});})(sbtns[i]);}
+}
+
+/* ---------- Score ---------- */
+function renderScore(){
+ var streak=speakingStreak(); var mon=currentWeek(); var daysWK=weekSpeakingDays(mon);
+ /* weekly challenge chart (last 8 weeks) */
+ var weeks=[]; for(var w=7;w>=0;w--){var m=addDays(mon,-7*w); var stt=challengeState(m); weeks.push({label:fmtRange(m),score:stt.done?stt.kept.score:null});}
+ var maxV=100; var W=320,H=110,padB=8;
+ var bars=""; var step=W/weeks.length;
+ weeks.forEach(function(wk,i){
+   var h=wk.score==null?3:Math.max(6,(wk.score/maxV)*82);
+   var x=(i*step+step/2);
+   bars+="<rect x=\""+(x-11)+"\" y=\""+(94-h)+"\" width=\"22\" height=\""+h+"\" rx=\"5\" fill=\""+(wk.score==null?"rgba(255,255,255,.18)":"#FF9900")+"\"></rect>";
+   if(wk.score!=null)bars+="<text x=\""+x+"\" y=\""+(86-h)+"\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"11\" font-weight=\"700\">"+wk.score+"</text>";
+ });
+ var chart="<svg viewBox=\"0 0 "+W+" "+H+"\" style=\"width:100%;height:auto;display:block\">"+bars+"</svg>";
+ var qAcc=window.SpeakQuiz?SpeakQuiz.overallAccuracy(quizHist):null;
+ var qDays=window.SpeakQuiz?SpeakQuiz.last7Days(quizHist,today()):[];
+ var qDots=qDays.map(function(d){return "<div style=\"flex:1;text-align:center\"><div style=\"width:34px;height:34px;margin:0 auto;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:"+(d.entry?"#0F2A08":"#B9B4D8")+"\">"+(d.entry?d.entry.score+"/5":"·")+"</div><div class=\"note\" style=\"margin-top:4px\">"+d.date.slice(5)+"</div></div>";}).join("");
+ var html="";
+ html+="<div class=\"glass card\" style=\"padding:16px;margin-top:12px\"><div class=\"kicker\">Speaking progress</div>";
+ html+="<div class=\"row mt\" style=\"text-align:center\"><div style=\"flex:1\"><div class=\"stat-num\">"+streak+"</div><div class=\"note\">day speaking streak</div></div><div style=\"flex:1\"><div class=\"stat-num\">"+daysWK+"/7</div><div class=\"note\">speaking days this week</div></div><div style=\"flex:1\"><div class=\"stat-num\">"+attempts.length+"</div><div class=\"note\">saved attempts</div></div></div></div>";
+ html+="<div class=\"glass card\" style=\"padding:16px;margin-top:12px\"><h3 style=\"font-size:16px;margin-bottom:6px\">Weekly challenge scores</h3><p class=\"note\" style=\"margin:0 0 8px\">Your first completed attempt each week. Grey bars are weeks not attempted yet.</p>"+chart+"<div class=\"note\">Oldest → newest (last 8 weeks, Mon–Sun).</div></div>";
+ html+="<h3 style=\"font-size:16px;margin:18px 2px 8px\">Speaking history</h3>";
+ if(!attempts.length){html+="<div class=\"glass card\" style=\"padding:16px\"><p class=\"sub\" style=\"margin:0\">No speaking attempts yet. Finish one practice or this week’s challenge and it will appear here.</p></div>";}
+ else{
+   var sorted=attempts.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+   sorted.slice(0,30).forEach(function(a){
+     html+="<div class=\"list-row\"><button data-att=\""+a.id+"\" style=\"flex:1;text-align:left;background:none;border:none;color:#fff;padding:6px 0\"><b>"+esc(a.title||"Practice")+"</b><br><small style=\"color:#B9B4D8\">"+esc(fmtDay(a.date))+" · "+(a.durationSec||0)+"s of "+(a.targetSec||60)+"s"+(a.scoreTotal!=null?" · Practice score "+a.scoreTotal:" · completion only")+"</small></button><button class=\"danger-btn\" data-del=\""+a.id+"\" style=\"flex:0 0 auto\">Delete</button></div>";
+   });
+   html+="<button id=\"clearAllBtn\" class=\"danger-btn mt\" style=\"width:100%\">Clear all speaking attempts</button><p class=\"note mt\">Audio recordings stay only on this phone (in the app’s private storage). Deleting an attempt also deletes its audio.</p>";
+ }
+ html+="<h3 style=\"font-size:16px;margin:20px 2px 8px\">Daily quiz progress (separate from speaking)</h3>";
+ html+="<div class=\"glass card\" style=\"padding:16px\">";
+ html+="<div class=\"row\" style=\"text-align:center\"><div style=\"flex:1\"><div class=\"stat-num\">"+quizStreak()+"</div><div class=\"note\">quiz day streak</div></div><div style=\"flex:1\"><div class=\"stat-num\">"+(qAcc==null?"–":qAcc+"%")+"</div><div class=\"note\">overall accuracy</div></div><div style=\"flex:1\"><div class=\"stat-num\">"+(window.SpeakQuiz?SpeakQuiz.normalizeHistory(quizHist).length:0)+"</div><div class=\"note\">days completed</div></div></div>";
+ html+="<div class=\"row mt\">"+qDots+"</div><p class=\"note mt\">Last 7 days. Offline question bank — not live news.</p></div>";
+ $("scoreBody").innerHTML=html;
+ var abtns=$("scoreBody").querySelectorAll("[data-att]");
+ for(var i=0;i<abtns.length;i++){(function(b){b.addEventListener("click",function(){var a=findAttempt(b.getAttribute("data-att")); if(a)openReport(a);});})(abtns[i]);}
+ var dbtns=$("scoreBody").querySelectorAll("[data-del]");
+ for(var j=0;j<dbtns.length;j++){(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-del"); var a=findAttempt(id); if(a&&a.audioName&&window.SpeakWinNative){try{SpeakWinNative.deleteRecording(a.audioName);}catch(e){}} attempts=attempts.filter(function(x){return x.id!==id;}); saveAttempts(); renderScore(); renderHome(); toast("Attempt deleted.");});})(dbtns[j]);}
+ var cb=$("clearAllBtn");
+ if(cb){var armed=false; cb.addEventListener("click",function(){if(!armed){armed=true; cb.textContent="Tap again to clear ALL attempts and their audio"; return;} try{attempts.forEach(function(a){if(a.audioName&&window.SpeakWinNative)SpeakWinNative.deleteRecording(a.audioName);});}catch(e){} attempts=[]; saveAttempts(); renderScore(); renderHome(); toast("All speaking attempts cleared.");});}
+}
+
+/* ---------- Recorder ---------- */
+var rec={prompt:null,targetSec:60,recording:false,startedAt:0,elapsedTimer:null,audioName:null,saved:false,remaining:60,nativeOk:false};
+function hasNative(){return !!(window.SpeakWinNative&&SpeakWinNative.startRecording);}
+function fmtTime(s){s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+pad(s%60);}
+function openRecorder(promptObj){
+ stopTimer();
+ rec.prompt=promptObj; rec.targetSec=+promptObj.sec||60; rec.recording=false; rec.audioName=null; rec.saved=false; rec.remaining=rec.targetSec;
+ $("recKicker").textContent=promptObj.kicker||"Practice";
+ $("recTitle").textContent=promptObj.title||"Practice";
+ $("recPrompt").textContent=promptObj.prompt||"";
+ var sh=""; (promptObj.starters||[]).forEach(function(s){sh+="<p class=\"starter\"><b>Say it like:</b> "+esc(s)+"</p>";});
+ $("recStarters").innerHTML=sh;
+ $("recWords").innerHTML=(promptObj.words||[]).map(function(w){return "<span class=\"wchip\">"+esc(w)+"</span>";}).join("");
+ /* seg */
+ var segBtns=$("timerSeg").querySelectorAll("button");
+ for(var i=0;i<segBtns.length;i++){var sec=+segBtns[i].getAttribute("data-sec"); segBtns[i].classList.toggle("sel",sec===rec.targetSec);}
+ $("timerText").textContent=fmtTime(rec.targetSec);
+ $("transcriptBox").value="";
+ $("recStatus").textContent=hasNative()?"Tap RECORD, speak, then tap again to stop. Words appear as you speak when the phone can transcribe — you can also type them afterwards.":"Preview mode: there is no microphone here. Type what you would say, press RECORD to run the timer, then Save attempt and see score.";
+ $("scoreBtn").disabled=true; $("scoreBtn").textContent="Save attempt and see score";
+ $("resultCard").classList.add("hidden"); $("resultCard").innerHTML="";
+ $("retryBtn").classList.add("hidden");
+ $("playRow").classList.add("hidden");
+ var rb=$("recordBtn"); rb.textContent="● RECORD"; rb.classList.remove("recording");
+ showSub("recorderView");
+}
+function stopTimer(){if(rec.elapsedTimer){clearInterval(rec.elapsedTimer); rec.elapsedTimer=null;}}
+function tickTimer(){
+ var elapsed=(Date.now()-rec.startedAt)/1000; var remain=rec.targetSec-elapsed;
+ if(remain<=0){finishRecording(true); return;}
+ rec.remaining=remain; $("timerText").textContent=fmtTime(remain);
+}
+function startRecordingFlow(){
+ if(rec.recording)return;
+ if(hasNative()){
+   var perm=false; try{perm=SpeakWinNative.hasMicPermission();}catch(e){}
+   if(!perm){
+     $("recStatus").textContent="Microphone permission is needed to record. Please allow it, then tap RECORD again.";
+     try{SpeakWinNative.requestMicPermission();}catch(e){}
+     return;
+   }
+   var r=""; try{r=SpeakWinNative.startRecording();}catch(e){r="ERROR: "+e;}
+   if(r&&r.indexOf("ERROR:")===0){$("recStatus").textContent="Recording could not start: "+r.slice(6)+". You can still type what you said and save a typed attempt."; return;}
+   rec.audioName=r||null;
+ } else { rec.audioName=null; }
+ rec.recording=true; rec.startedAt=Date.now();
+ var rb=$("recordBtn"); rb.textContent="■ STOP"; rb.classList.add("recording");
+ $("scoreBtn").disabled=true;
+ rec.elapsedTimer=setInterval(tickTimer,200);
+}
+function finishRecording(auto){
+ if(!rec.recording)return;
+ rec.recording=false; stopTimer();
+ var durSec=Math.min(rec.targetSec,(Date.now()-rec.startedAt)/1000);
+ var rb=$("recordBtn"); rb.textContent="● RECORD"; rb.classList.remove("recording");
+ var nativeTranscript="";
+ if(hasNative()){
+   try{var res=SpeakWinNative.stopRecording()||""; var parts=res.split("|"); if(parts[0])rec.audioName=parts[0]; if(parts[1])durSec=Math.min(rec.targetSec,(+parts[1])/1000); nativeTranscript=parts.slice(2).join("|")||"";}catch(e){}
+ }
+ if(nativeTranscript&&!$("transcriptBox").value.trim())$("transcriptBox").value=nativeTranscript;
+ $("timerHint").textContent="You spoke for "+Math.round(durSec)+"s of "+rec.targetSec+"s.";
+ if(rec.audioName)$("playRow").classList.remove("hidden");
+ $("scoreBtn").disabled=false;
+ rec.lastDurationSec=durSec;
+ $("recStatus").textContent=nativeTranscript?"Transcript captured — check it above, fix anything wrong, then save.":"Now press Save attempt and see score. If the box is empty, type what you said first so pace and fillers can be counted.";
+}
+function currentScore(){
+ var dur=rec.lastDurationSec!=null?rec.lastDurationSec:0;
+ if(window.SpeakScoring)return SpeakScoring.scoreAttempt({transcript:$("transcriptBox").value,durationSec:dur,targetSec:rec.targetSec});
+ return {hasTranscript:false,total:null,completionPts:0,tips:[]};
+}
+function highlightFillers(text){
+ var safe=esc(text);
+ if(!window.SpeakScoring)return safe;
+ var phrases=SpeakScoring.FILLER_PHRASES.slice().sort(function(a,b){return b.length-a.length;});
+ phrases.forEach(function(p){var re=new RegExp("\\b"+p.replace(/ /g,"\\s+")+"\\b","gi"); safe=safe.replace(re,function(m){return "<mark>"+m+"</mark>";});});
+ (SpeakScoring.FILLER_WORDS||[]).forEach(function(w){var re2=new RegExp("\\b"+w+"\\b","gi"); safe=safe.replace(re2,function(m){return m.indexOf("<mark")===0?m:"<mark>"+m+"</mark>";});});
+ return safe;
+}
+function scoreCardHTML(sc,attemptTitle){
+ if(sc.total==null){
+   return "<div class=\"glass card mt\" style=\"padding:18px\"><div class=\"kicker center\">Practice score (basic)</div><div class=\"big-score\">–</div><p class=\"sub center\">Only completion could be scored ("+sc.completionPts+"/30) because no transcript was captured. This is a basic on-device practice score, not an examiner score.</p></div>";
+ }
+ function row(lbl,pts,max){var pct=max?Math.round((pts/max)*100):0; return "<div class=\"bar-row\"><span class=\"lbl\">"+lbl+"</span><span class=\"bar-track\"><span class=\"bar-fill\" style=\"display:block;width:"+pct+"%\"></span></span><span class=\"pts\">"+pts+"/"+max+"</span></div>";}
+ var h="<div class=\"glass card mt\" style=\"padding:18px\"><div class=\"kicker center\">Practice score (basic) · out of 100</div><div class=\"big-score\">"+sc.total+"</div>";
+ h+="<p class=\"sub center\" style=\"margin:4px 0 10px\">"+sc.words+" words · "+sc.wpm+" wpm · "+sc.fillers+" filler"+(sc.fillers===1?"":"s")+" · "+sc.sentences+" sentence(s)</p>";
+ h+=row("Finished time",sc.completionPts,30)+row("Speaking pace",sc.pacePts,25)+row("Fewer fillers",sc.fillerPts,20)+row("Word variety",sc.varietyPts,15)+row("Sentences",sc.sentencePts,10);
+ h+="<p class=\"note\">Basic practice score only — counted on this phone from your words and timing. It does not judge grammar, pronunciation or meaning, and it is not an official exam score.</p></div>";
+ return h;
+}
+function tipsHTML(sc){
+ if(!sc.tips||!sc.tips.length)return "";
+ return "<div class=\"glass card mt\" style=\"padding:16px\"><h3 style=\"font-size:16px;margin-bottom:8px\">Tips for next time</h3>"+sc.tips.map(function(t){return "<p class=\"sub\" style=\"margin:6px 0\">• "+esc(t)+"</p>";}).join("")+"</div>";
+}
+function saveAttemptFromRecorder(){
+ if(rec.saved)return;
+ var sc=currentScore();
+ var att={
+   id:"a"+Date.now()+"_"+Math.floor(Math.random()*99999),
+   ts:Date.now(), date:dkey(today()),
+   promptId:rec.prompt?rec.prompt.id:"", title:rec.prompt?rec.prompt.title:"Practice",
+   cat:rec.prompt?rec.prompt.cat:"", modeId:rec.prompt?rec.prompt.modeId:"",
+   weekKey:rec.prompt?rec.prompt.weekKey:"", isWeekly:!!(rec.prompt&&rec.prompt.isWeekly),
+   durationSec:Math.round(rec.lastDurationSec||0), targetSec:rec.targetSec,
+   audioName:rec.audioName||"", transcript:$("transcriptBox").value.trim(),
+   scoreTotal:sc.total, score:sc
+ };
+ attempts.push(att); saveAttempts(); rec.saved=true; rec.savedId=att.id;
+ /* weekly kept score: first completed scored attempt only */
+ if(att.isWeekly&&att.weekKey&&sc.total!=null&&!challengeScores[att.weekKey]){
+   challengeScores[att.weekKey]={score:sc.total,attemptId:att.id,date:att.date};
+   storeSet("sw_challenge_scores",challengeScores);
+ }
+ $("scoreBtn").disabled=true; $("scoreBtn").textContent="Saved ✓";
+ var rc=$("resultCard");
+ rc.innerHTML=scoreCardHTML(sc,att.title)+tipsHTML(sc)+"<div class=\"glass card mt\" style=\"padding:16px\"><h3 style=\"font-size:16px;margin-bottom:8px\">Your words</h3><p class=\"sub\" style=\"line-height:1.6\">"+(att.transcript?highlightFillers(att.transcript):"No transcript was saved for this attempt.")+"</p><p class=\"note\">Highlighted words are filler words counted in your score.</p></div><button class=\"btn mt\" id=\"viewReportBtn\">View full report</button>";
+ rc.classList.remove("hidden");
+ $("retryBtn").classList.remove("hidden");
+ renderHome(); renderChallenge(); renderScore();
+ var vb=$("viewReportBtn"); if(vb)vb.addEventListener("click",function(){openReport(att);});
+ toast("Attempt saved on this phone.");
+}
+function openReport(a){
+ if(!a)return;
+ var sc=a.score||{total:a.scoreTotal,completionPts:0,words:0,wpm:0,fillers:0,sentences:0,tips:[]};
+ var html="";
+ html+="<div class=\"glass card\" style=\"padding:18px\"><div class=\"kicker\">Report</div><h2 style=\"font-size:21px;margin:6px 0 4px;line-height:1.35\">"+esc(a.title)+"</h2><p class=\"sub\" style=\"margin:0\">"+esc(fmtDay(a.date))+" · spoke "+(a.durationSec||0)+"s of "+(a.targetSec||60)+"s</p></div>";
+ html+=scoreCardHTML(sc,a.title); html+=tipsHTML(sc);
+ html+="<div class=\"glass card mt\" style=\"padding:16px\"><h3 style=\"font-size:16px;margin-bottom:8px\">Transcript</h3>";
+ if(a.transcript){html+="<p class=\"sub\" style=\"line-height:1.65\">"+highlightFillers(a.transcript)+"</p><p class=\"note\">Yellow highlights are filler words. This transcript is exactly what was captured or typed — nothing was rewritten.</p>";}
+ else{html+="<p class=\"sub\">No transcript was captured for this attempt, so only completion was scored.</p>";}
+ if(a.audioName)html+="<button class=\"btn btn-ghost mt\" id=\"reportPlayBtn\">▶ Play recording</button>";
+ html+="</div>";
+ var pr=window.SpeakPrompts?SpeakPrompts.byId(a.promptId):null;
+ if(pr){html+="<div class=\"glass card mt\" style=\"padding:16px\"><h3 style=\"font-size:16px;margin-bottom:8px\">Starter phrases for this prompt</h3>"+(pr.starters||[]).map(function(s){return "<p class=\"starter\">• "+esc(s)+"</p>";}).join("")+"<div class=\"word-chips\">"+(pr.words||[]).map(function(w){return "<span class=\"wchip\">"+esc(w)+"</span>";}).join("")+"</div></div>";}
+ html+="<button class=\"btn mt\" id=\"reportRetryBtn\">Practice this again</button>";
+ html+="<button class=\"danger-btn mt\" id=\"reportDeleteBtn\" style=\"width:100%\">Delete this attempt</button>";
+ $("reportBody").innerHTML=html;
+ var pb=$("reportPlayBtn"); if(pb)pb.addEventListener("click",function(){playAudio(a.audioName);});
+ var rb2=$("reportRetryBtn"); if(rb2)rb2.addEventListener("click",function(){
+   if(pr)openRecorder({id:pr.id,title:a.title||pr.title,prompt:pr.prompt,sec:a.targetSec||pr.sec,starters:pr.starters,words:pr.words,cat:pr.cat,kicker:"Retry"});
+   else openRecorder({id:a.promptId||"retry",title:a.title||"Practice again",prompt:"Speak about: "+(a.title||"this topic")+" again. Try to beat your last attempt.",sec:(a.targetSec||60),starters:[],words:[],cat:a.cat||"",kicker:"Retry"});
+ });
+ var db=$("reportDeleteBtn"); if(db)db.addEventListener("click",function(){
+   if(a.audioName&&hasNative()){try{SpeakWinNative.deleteRecording(a.audioName);}catch(e){}}
+   attempts=attempts.filter(function(x){return x.id!==a.id;}); saveAttempts(); renderScore(); renderHome(); renderChallenge(); toast("Attempt deleted."); showMain(currentTab==="score"?"score":"home");
+ });
+ showSub("reportView");
+}
+function playAudio(name){
+ if(!name){toast("No recording audio saved for this attempt."); return;}
+ if(!hasNative()){toast("Playback needs the phone app — in this preview there is no recording to play."); return;}
+ try{var ok=SpeakWinNative.playRecording(name); if(!ok)toast("Could not play that recording.");}catch(e){toast("Could not play that recording.");}
+}
+
+/* ---------- Quiz ---------- */
+var quizRun=null;
+function openQuiz(replay){
+ var set=window.SpeakQuiz?SpeakQuiz.dailySet(today()):[];
+ if(!set.length){toast("Quiz is not available."); return;}
+ var already=null;
+ SpeakQuiz.normalizeHistory(quizHist).forEach(function(e){if(e.date===dkey(today()))already=e;});
+ if(!replay&&already){
+   /* show today's recorded result with a replay option */
+   $("quizBody").innerHTML="<div class=\"glass card\" style=\"padding:18px;text-align:center\"><div class=\"kicker\">Daily quiz — done today</div><div class=\"big-score\" style=\"margin:10px 0\">"+already.score+"/"+already.total+"</div><p class=\"sub\">Quiz streak: "+quizStreak()+" day(s) · Overall accuracy: "+(SpeakQuiz.overallAccuracy(quizHist)==null?"–":SpeakQuiz.overallAccuracy(quizHist)+"%")+"</p><p class=\"note mt\">Today’s recorded score will not change. A replay is only for practice and revision.</p><button class=\"btn mt\" id=\"quizReplayBtn\">Replay today’s questions (practice only)</button><button class=\"btn btn-ghost mt\" id=\"quizReviseBtn\">See Revise list in Learn</button></div>";
+   showSub("quizView");
+   $("quizReplayBtn").addEventListener("click",function(){openQuiz(true);});
+   var rv=$("quizReviseBtn"); if(rv)rv.addEventListener("click",function(){renderLearn(""); showMain("learn");});
+   return;
+ }
+ quizRun={set:set,idx:0,score:0,wrong:[],answered:false,replay:!!replay,answers:[]};
+ renderQuizQuestion();
+ showSub("quizView");
+}
+function renderQuizQuestion(){
+ var q=quizRun.set[quizRun.idx]; var opts=SpeakQuiz.optionsFor(q,today());
+ var html="";
+ html+="<div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:12px\"><span class=\"chip chip-dark\">"+esc((SpeakQuiz.CATEGORIES[q.cat]||q.cat))+"</span><span class=\"sub\">Question "+(quizRun.idx+1)+" of "+quizRun.set.length+(quizRun.replay?" · Replay practice":"")+"</span></div>";
+ html+="<div class=\"glass card\" style=\"padding:18px\"><h2 style=\"font-size:19px;line-height:1.45;margin-bottom:16px\">"+esc(q.q)+"</h2><div id=\"quizOpts\">";
+ opts.forEach(function(o,i){html+="<button class=\"opt-btn\" data-opt=\""+i+"\" data-correct=\""+(o.correct?"1":"0")+"\" data-text=\""+esc(o.text)+"\">"+esc(o.text)+"</button>";});
+ html+="</div><div id=\"quizExplain\"></div></div>";
+ $("quizBody").innerHTML=html;
+ var btns=$("quizBody").querySelectorAll("[data-opt]");
+ for(var i=0;i<btns.length;i++){(function(b){b.addEventListener("click",function(){answerQuiz(q,b);});})(btns[i]);}
+}
+function answerQuiz(q,btn){
+ if(quizRun.answered)return; quizRun.answered=true;
+ var correct=btn.getAttribute("data-correct")==="1"; var chosen=btn.getAttribute("data-text");
+ var btns=$("quizBody").querySelectorAll("[data-opt]");
+ for(var i=0;i<btns.length;i++){
+   btns[i].disabled=true;
+   if(btns[i].getAttribute("data-correct")==="1")btns[i].classList.add("right");
+   else if(btns[i]===btn)btns[i].classList.add("wrong");
+ }
+ if(correct){quizRun.score++;}
+ else{quizRun.wrong.push({qid:q.id,q:q.q,correct:q.correct,yours:chosen,explain:q.explain,cat:q.cat});}
+ quizRun.answers.push({qid:q.id,correct:correct});
+ var ex=$("quizExplain");
+ var last=quizRun.idx>=quizRun.set.length-1;
+ ex.innerHTML="<div class=\"glass\" style=\"padding:14px;margin-top:6px;background:linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.04))\"><b style=\"color:"+(correct?"#8FE37B":"#FF9B9B")+"\">"+(correct?"✓ Correct":"✕ Not quite — correct answer: "+esc(q.correct))+"</b><p class=\"sub\" style=\"margin:7px 0 0\">"+esc(q.explain)+"</p></div><button class=\"btn mt\" id=\"quizNextBtn\">"+(last?"See my result":"Next question")+"</button>";
+ $("quizNextBtn").addEventListener("click",function(){
+   quizRun.idx++; quizRun.answered=false;
+   if(quizRun.idx<quizRun.set.length)renderQuizQuestion(); else finishQuiz();
+ });
+}
+function finishQuiz(){
+ var entry={date:dkey(today()),score:quizRun.score,total:quizRun.set.length,wrong:quizRun.wrong,ts:Date.now()};
+ var recordedNow=false;
+ if(!quizRun.replay){
+   var exists=false; quizHist.forEach(function(e){if(e.date===entry.date)exists=true;});
+   if(!exists){quizHist.push(entry); saveQuiz(); recordedNow=true;}
+ }
+ var acc=SpeakQuiz.overallAccuracy(quizHist);
+ var html="<div class=\"glass card\" style=\"padding:20px;text-align:center\">";
+ html+="<div class=\"kicker\">Daily quiz"+(quizRun.replay?" · Replay (practice only)":"")+"</div>";
+ html+="<div class=\"big-score\" style=\"margin:12px 0 4px\">"+quizRun.score+"/"+quizRun.set.length+"</div>";
+ html+="<p class=\"sub\">"+(quizRun.score===5?"Perfect — excellent work!":quizRun.score>=3?"Good going. Check the explanations below for the misses.":"Good try — the Revise list in Learn will help these stick.")+"</p>";
+ html+="<div class=\"row mt\" style=\"text-align:center\"><div style=\"flex:1\"><div class=\"stat-num\" style=\"font-size:24px\">"+quizStreak()+"</div><div class=\"note\">quiz streak (days)</div></div><div style=\"flex:1\"><div class=\"stat-num\" style=\"font-size:24px\">"+(acc==null?"–":acc+"%")+"</div><div class=\"note\">overall accuracy</div></div></div>";
+ if(recordedNow)html+="<p class=\"note mt\">Saved as today’s score. It counts once for your streak.</p>";
+ else if(quizRun.replay)html+="<p class=\"note mt\">Replay saved nothing — today’s recorded score and streak stay as they were.</p>";
+ else html+="<p class=\"note mt\">Today was already recorded, so this run was practice only.</p>";
+ html+="<button class=\"btn mt\" id=\"quizSpeakBtn\">🎤 Speak it — explain one answer</button>";
+ html+="<button class=\"btn btn-ghost mt\" id=\"quizAgainBtn\">"+(quizRun.replay?"Done":"Replay today’s questions (practice only)")+"</button>";
+ html+="<button class=\"btn btn-ghost mt\" id=\"quizHomeBtn\">Back to Home</button>";
+ html+="<p class=\"note mt\">Offline question bank in this app build — settled facts, not live news.</p></div>";
+ if(quizRun.wrong.length){
+   html+="<h3 style=\"font-size:16px;margin:16px 2px 8px\">Revise these</h3>";
+   quizRun.wrong.forEach(function(w){
+     html+="<div class=\"glass card\" style=\"padding:15px;margin-bottom:10px;text-align:left\"><p style=\"color:#fff;font-weight:700;margin:0 0 6px;line-height:1.4\">"+esc(w.q)+"</p><p class=\"sub\" style=\"margin:0\">Correct: <span style=\"color:#8FE37B\">"+esc(w.correct)+"</span><br>"+esc(w.explain)+"</p></div>";
+   });
+ }
+ $("quizBody").innerHTML=html;
+ var sb=$("quizSpeakBtn");
+ if(sb)sb.addEventListener("click",function(){
+   var w=quizRun.wrong[0];
+   var txt=w?("Explain why this answer is correct: "+w.q+" The correct answer is "+w.correct+". "+w.explain):"Explain: what is one thing you learned from today's quiz, and why does it matter?";
+   openRecorder({id:"quiz-speak",title:"Speak it",prompt:txt,sec:30,starters:["The correct answer is ... because ...","This matters because ..."],words:["because","example","therefore"],cat:"quiz",kicker:"Daily quiz · Speak it"});
+ });
+ var ab=$("quizAgainBtn"); if(ab)ab.addEventListener("click",function(){if(quizRun.replay){showMain("home");}else{openQuiz(true);}});
+ var hb=$("quizHomeBtn"); if(hb)hb.addEventListener("click",function(){renderHome(); showMain("home");});
+ renderHome(); renderScore();
+}
+
+/* ---------- Native bridge callbacks ---------- */
+window.NativeBridge={
+ onMicGranted:function(){ $("recStatus").textContent="Microphone allowed. Tap RECORD to start."; },
+ onMicDenied:function(){ $("recStatus").textContent="Microphone permission was not granted. You can still type what you said and save a typed attempt — recording needs the permission."; },
+ onPartialTranscript:function(text){
+   var box=$("transcriptBox"); if(box&&rec.recording){box.value=text||"";}
+ },
+ onRecognizerUnavailable:function(msg){
+   var st=$("recStatus"); if(st)st.textContent=msg;
+   var th=$("timerHint"); if(th)th.textContent="Recording still works. Type what you said in the box below.";
+ },
+ onPlaybackEnded:function(){},
+ handleBack:function(){
+   if(subView){ showMain(lastTab||"home"); return true; }
+   if(currentTab!=="home"){ showMain("home"); return true; }
+   return false;
+ }
+};
+
+/* ---------- wiring ---------- */
+function refreshAll(){ renderHome(); renderChallenge(); renderPractice(); renderLearn(($("learnSearch")||{}).value||""); renderScore(); }
+function init(){
+ setIcons(document);
+ $("welcomeBtn").addEventListener("click",function(){
+   profile.name=($("nameInput").value||"").trim(); storeSet("sw_profile",profile);
+   refreshAll(); showMain("home");
+ });
+ $("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("welcomeBtn").click();});
+ var navBtns=document.querySelectorAll(".nav-btn");
+ for(var i=0;i<navBtns.length;i++){(function(b){b.addEventListener("click",function(){
+   if(rec.recording){finishRecording(false);}
+   var t=b.getAttribute("data-tab");
+   if(t==="home")renderHome(); if(t==="challenge")renderChallenge(); if(t==="practice")renderPractice(); if(t==="learn")renderLearn($("learnSearch").value||""); if(t==="score")renderScore();
+   showMain(t);
+ });})(navBtns[i]);}
+ $("quizAnswerBtn").addEventListener("click",function(){openQuiz(false);});
+ $("quizBack").addEventListener("click",function(){renderHome(); showMain("home");});
+ $("recBack").addEventListener("click",function(){if(rec.recording)finishRecording(false); showMain(lastTab||"practice");});
+ $("reportBack").addEventListener("click",function(){showMain(lastTab||"home");});
+ $("modeBack").addEventListener("click",function(){renderPractice(); showMain("practice");});
+ $("freeTalkBtn").addEventListener("click",function(){
+   var topics=window.SpeakModes?SpeakModes.FREE_TOPICS:[];
+   var topic=topics.length?topics[Math.floor(Math.random()*topics.length)]:"Speak freely for one minute about anything you like.";
+   openRecorder({id:"free-"+Date.now(),title:"Free talk",prompt:topic,sec:60,starters:["One thing I want to say is ...","For example, ...","The main point is ..."],words:["freely","example","main point"],cat:"free",kicker:"Free talk · solo topic"});
+ });
+ var segBtns=$("timerSeg").querySelectorAll("button");
+ for(var s=0;s<segBtns.length;s++){(function(b){b.addEventListener("click",function(){
+   if(rec.recording)return;
+   rec.targetSec=+b.getAttribute("data-sec"); rec.remaining=rec.targetSec;
+   for(var k=0;k<segBtns.length;k++)segBtns[k].classList.toggle("sel",segBtns[k]===b);
+   $("timerText").textContent=fmtTime(rec.targetSec);
+ });})(segBtns[s]);}
+ $("recordBtn").addEventListener("click",function(){ if(rec.recording)finishRecording(false); else startRecordingFlow(); });
+ $("scoreBtn").addEventListener("click",function(){saveAttemptFromRecorder();});
+ $("retryBtn").addEventListener("click",function(){if(rec.prompt)openRecorder(rec.prompt);});
+ $("playBtn").addEventListener("click",function(){playAudio(rec.audioName);});
+ $("transcriptBox").addEventListener("input",function(){ if(!rec.recording&&rec.lastDurationSec!=null){$("scoreBtn").disabled=false;} });
+ $("learnSearch").addEventListener("input",function(){
+   var v=$("learnSearch").value; $("learnClear").style.display=v?"flex":"none"; renderLearn(v);
+ });
+ $("learnClear").addEventListener("click",function(){$("learnSearch").value=""; $("learnClear").style.display="none"; renderLearn("");});
+ refreshAll();
+ if(profile.name){ showMain("home"); }
+ else { $("welcomeView").classList.add("on"); $("appView").classList.remove("on"); $("bottomNav").classList.add("hidden"); }
+ setIcons(document);
+ /* QA hooks (used by automated screenshots; harmless in the app) */
+ window.__sw={openQuiz:openQuiz,openRecorder:openRecorder,openReport:openReport,showMain:showMain,renderPractice:renderPractice,attempts:function(){return attempts;},quizHist:function(){return quizHist;}};
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+</body>
+</html>

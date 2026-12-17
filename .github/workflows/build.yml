@@ -1,0 +1,87 @@
+name: Android build (debug APK)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Node tests (scoring, prompts, modes, quiz)
+        run: node tests/app_test.js
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          export SW_VERSION_CODE=${{ github.run_number }}
+          export SW_VERSION_NAME="1.0.${{ github.run_number }}-debug"
+          echo "versionCode=$SW_VERSION_CODE versionName=$SW_VERSION_NAME"
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK" || { echo "APK missing"; exit 1; }
+          ls -la "$APK"
+          unzip -l "$APK" | grep -q "classes.dex" && echo "classes.dex OK"
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          "$BT/aapt2" dump badging "$APK" | tee badging.txt
+          grep -q "package: name='com.samiulla.speakwin'" badging.txt || { echo "::error::wrong package"; exit 1; }
+          grep -q "application-label:'SpeakWin'" badging.txt || { echo "::error::wrong label"; exit 1; }
+          "$BT/apksigner" verify --print-certs "$APK" | tee certs.txt
+          unzip -p "$APK" assets/index.html > shipped.html
+          grep -q "SPEAK" shipped.html && echo "SpeakWin UI inside APK OK"
+          grep -q "Practice score (basic)" shipped.html && echo "Basic score label inside APK OK"
+          node tests/app_test.js
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: speakwin-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish debug-latest pre-release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk SpeakWin-debug.apk
+          gh release delete debug-latest --cleanup-tag -y || true
+          gh release create debug-latest SpeakWin-debug.apk --prerelease --target "$GITHUB_SHA" \
+            --title "SpeakWin 1.0 (latest debug build #${{ github.run_number }})" \
+            --notes "SpeakWin 1.0.${{ github.run_number }}-debug (build of ${GITHUB_SHA::7}). Download SpeakWin-debug.apk on your phone and open it to install. Solo speaking practice: welcome with optional on-device name, Home with daily quiz card, weekly challenge and recommended prompts, 6 practice modes plus free talk, real recording/playback and speech-to-text with an honest typed-transcript fallback, transparent Practice score (basic) only (not an AI examiner), daily quiz from an offline question bank (not live news), Learn phrase bank + quiz Revise list, and Score keeping speaking and quiz progress separate. Dark liquid-glass adaptation (backdrop blur, translucent frosted cards, moving lens in the bottom nav only) - not verbatim React/WebGL2. Debug-signed, not Play-ready."
