@@ -160,7 +160,8 @@ mark{background:rgba(255,176,32,.45);color:#FFE3A3;border-radius:4px;padding:0 2
 .center{text-align:center}
 .mt{margin-top:12px}
 .note{font-size:12.5px;color:#A79FD0;line-height:1.5}
-.welcome-logo{width:96px;height:96px;margin:8vh auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#241300;background:radial-gradient(circle at 35% 30%, #FFD25E, #FF9900 70%);border:4px solid rgba(255,196,64,.9);box-shadow:inset 0 2px 0 rgba(255,255,255,.6), 0 14px 34px rgba(255,153,0,.35)}
+.welcome-logo{width:104px;height:104px;margin:8vh auto 14px;border-radius:26px;overflow:hidden;box-shadow:0 14px 34px rgba(255,153,0,.35), 0 4px 14px rgba(0,0,0,.45)}
+.welcome-logo svg{display:block;width:100%;height:100%}
 .kicker{color:#B9B4D8;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
 .stat-num{font-size:30px;font-weight:900;color:#fff}
 .list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.10)}
@@ -171,7 +172,7 @@ mark{background:rgba(255,176,32,.45);color:#FFE3A3;border-radius:4px;padding:0 2
 <body>
 <div class="wrap">
   <div id="welcomeView" class="view">
-    <div class="welcome-logo">S</div>
+    <div class="welcome-logo" role="img" aria-label="SpeakWin microphone logo"><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="swBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17113D"/><stop offset="1" stop-color="#07051E"/></linearGradient><linearGradient id="swBadge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD460"/><stop offset="1" stop-color="#FF8A00"/></linearGradient></defs><rect width="1024" height="1024" rx="180" fill="url(#swBg)"/><g fill="none" stroke="#FFC94D" stroke-width="36" stroke-linecap="butt"><path d="M770 176 A385 385 0 0 1 770 748"/><path d="M254 748 A385 385 0 0 1 254 176"/><path d="M820 120 A460 460 0 0 1 820 804"/><path d="M204 804 A460 460 0 0 1 204 120"/></g><circle cx="512" cy="512" r="295" fill="url(#swBadge)" stroke="#FFE28C" stroke-width="6"/><rect x="432" y="286" width="160" height="286" rx="80" fill="#14102E"/><g stroke="#FFA600" stroke-width="15"><line x1="462" y1="376" x2="562" y2="376"/><line x1="462" y1="428" x2="562" y2="428"/><line x1="462" y1="480" x2="562" y2="480"/></g><path d="M331 527 A190 190 0 0 0 693 527" fill="none" stroke="#14102E" stroke-width="40"/><rect x="490" y="616" width="44" height="100" rx="14" fill="#14102E"/><rect x="386" y="714" width="252" height="48" rx="24" fill="#14102E"/></svg></div>
     <h1 class="center" style="font-size:34px"><span style="color:#FFA500">SPEAK</span><span style="color:#FFC94D">WIN</span></h1>
     <p class="center sub" style="margin:10px 0 26px">Your speaking practice, right on your phone.<br>No account. No institution. Just you and your voice.</p>
     <label class="field-label" for="nameInput">Your name (optional, stored only on this phone)</label>
